@@ -1,0 +1,480 @@
+{
+  "name": "PostRandomTitleandManyImages",
+  "nodes": [
+    {
+      "parameters": {
+        "graphApiVersion": "v23.0",
+        "node": "me",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        -3200,
+        -1616
+      ],
+      "id": "ebafd09d-07b3-4f76-9597-e02ee8d8db6b",
+      "name": "Get Page ID",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "pIUH8NAfd9TRTiB8",
+          "name": "N8N_Comment"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Generate Tiêu Đề Post Fanpage",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Bạn là 1 AI Agent thông minh, nhiệm vụ của bạn là Generate ra 10 tiêu đề để post lên Fanpage đi nha. Output: Trả ra 10 tiêu đề nha.\nBắt Buộc không được để dấu \"\"."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -2992,
+        -1616
+      ],
+      "id": "0224a0a2-8d77-4cf8-bffd-c8f0362efb84",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -3008,
+        -1392
+      ],
+      "id": "5b7fbac3-605f-43ad-af5d-c9c26540c111",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "GalKRUKkED3gQn2t",
+          "name": "OpenAi account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1kVRH-Z1nRRU-f9c1U2sFK8br8H9IVfhc",
+            "mode": "list",
+            "cachedResultName": "DRIVE_FACEBOOK_IMAGES",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1kVRH-Z1nRRU-f9c1U2sFK8br8H9IVfhc"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2448,
+        -1616
+      ],
+      "id": "9b0ff04e-e170-4eaa-a9e4-b22066583174",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "cXsOhUek8HTGSFoi",
+          "name": "Google Drive account 64"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -2272,
+        -1616
+      ],
+      "id": "4f6768db-3bcc-4b1d-a89d-fbb3207622b3",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1568,
+        -1616
+      ],
+      "id": "7e7b1e39-9462-4cde-9246-2cdc22cfb9d6",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        -1632
+      ],
+      "id": "7ef6d179-08d6-4fb8-b6f0-ed5fcf85fe49",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1328,
+        -1488
+      ],
+      "id": "1a59a986-3727-4cc3-b48f-a5bc36f5b8ea",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "cXsOhUek8HTGSFoi",
+          "name": "Google Drive account 64"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "={{ $('Get Page ID').item.json.id }}",
+        "edge": "photos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "data",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "published",
+                "value": "false"
+              },
+              {
+                "name": "source",
+                "value": "={{$binary.data}}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        -1392
+      ],
+      "id": "b3e5e049-f6fd-4497-9bb0-27ad29159213",
+      "name": "Upload Hình",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "pIUH8NAfd9TRTiB8",
+          "name": "N8N_Comment"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        -1616
+      ],
+      "id": "5a00547b-7d3e-40a9-b517-c583cec836ee",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "={{ $('Get Page ID').item.json.id }}",
+        "edge": "feed",
+        "options": {
+          "queryParametersJson": "={\n  \"message\": \"{{ $('Lấy 1 tiêu đề Ngẫu Nhiên và Số lượng Ảnh Post').item.json.randomTitle.replace(/\\\\n/g, ' ').trim() || ' ' }}\"\n,\n  \"attached_media\":{{ JSON.stringify($json.data.map(item => ({ media_fbid: item.id })))}}\n}\n"
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        -1632
+      ],
+      "id": "f023f850-b96a-417d-a9df-f3eba62836d0",
+      "name": "Post to Facebook2",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "pIUH8NAfd9TRTiB8",
+          "name": "N8N_Comment"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1302523a-6a55-490e-8d07-bab949d33da1",
+              "name": "data",
+              "value": "={{$input.first().json.data.sort(() => Math.random() - 0.5).slice(0,$('Lấy 1 tiêu đề Ngẫu Nhiên và Số lượng Ảnh Post').item.json.count) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2080,
+        -1616
+      ],
+      "id": "9ebd089e-128a-4ccc-a30b-cee5a19089f6",
+      "name": "Lấy Các Hình ngẫu nhiên"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cedf1dc0-d604-453f-ae26-fd7cc9873c18",
+              "name": "randomTitle",
+              "value": "={{ $json.text.split('\\n').map(title => title.replace(/^\\d+\\.\\s*/, ''))[Math.floor(Math.random() * $json.text.split('\\n').length)] }}\n",
+              "type": "string"
+            },
+            {
+              "id": "86efef91-ad3e-4741-bfd2-9354111ea9d5",
+              "name": "count",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2656,
+        -1616
+      ],
+      "id": "652f8e34-b845-4c6b-becf-3e0bf16699dc",
+      "name": "Lấy 1 tiêu đề Ngẫu Nhiên và Số lượng Ảnh Post"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3408,
+        -1616
+      ],
+      "id": "27fef719-d518-4c69-80bc-625801a4a74d",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Page ID": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Lấy 1 tiêu đề Ngẫu Nhiên và Số lượng Ảnh Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Lấy Các Hình ngẫu nhiên",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Upload Hình",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Hình": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Post to Facebook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy Các Hình ngẫu nhiên": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy 1 tiêu đề Ngẫu Nhiên và Số lượng Ảnh Post": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Page ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "77675476-4a3a-43a1-83be-1b5036baaa73",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "94a383c02457267bcc44878635a0fa02b7d3206c5479bfc8890faa812e2bbd97"
+  },
+  "id": "pRicllWcYHfkexpK",
+  "tags": []
+}
